@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+
+    <div class="pe_signin_button" data-client-id="16242989039262248429">
+        <script src="https://www.phone.email/sign_in_button_v1.js" async></script>
+    </div>
+
+    <script>
+        function phoneEmailListener(userObj) {
+            var user_json_url = userObj.user_json_url;
+
+            // Send user_json_url to your backend
+            fetch('/verify-user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ user_json_url: user_json_url })
+            })
+                .then(response => response.json())
+                .then(jsonData => {
+                    const user_country_code = jsonData.user_country_code;
+                    const user_phone_number = jsonData.user_phone_number;
+                    const user_first_name = jsonData.user_first_name;
+                    const user_last_name = jsonData.user_last_name;
+
+                    // Display the result
+                    document.querySelector('.pe_signin_button').innerHTML = `
+                    <div style="padding: 10px; background-color: #e0ffee; border-radius: 5px; margin-top: 10px;">
+                        <h3>Verification Successful!</h3>
+                        <p><strong>Name:</strong> ${user_first_name || ''} ${user_last_name || ''}</p>
+                        <p><strong>Phone:</strong> ${user_country_code} ${user_phone_number}</p>
+                    </div>
+                `;
+                })
+                .catch(err => {
+                    console.error("Error fetching user data:", err);
+                    document.querySelector('.pe_signin_button').insertAdjacentHTML('beforeend', '<p style="color:red">Error verifying user.</p>');
+                });
+        }
+    </script>
+
+</body>
+
+</html>
